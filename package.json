@@ -1,7 +1,7 @@
 {
-  "name": "care_myplugin_fe",
+  "name": "care_eraktkosh_fe",
   "version": "0.1.0",
-  "description": "A CARE frontend plugin template.",
+  "description": "eRaktKosh (blood bank) frontend plugin for CARE.",
   "main": "src/index.tsx",
   "type": "module",
   "scripts": {
@@ -13,19 +13,26 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/care-ecosystem/care_fe_plugin_template.git"
+    "url": "git+https://github.com/care-ecosystem/care_eraktkosh_fe.git"
   },
   "author": {
-    "name": "Jagankumar E",
-    "email": "jagan.kumar@egovernments.org",
+    "name": "Pranav Rustagi",
+    "email": "pranav.rutagi@egovernments.org",
     "url": "https://egov.org.in"
   },
   "license": "MIT",
-  "keywords": ["care", "plugin", "micro-frontend", "healthcare", "india"],
+  "keywords": [
+    "care",
+    "plugin",
+    "micro-frontend",
+    "healthcare",
+    "india",
+    "blood-bank"
+  ],
   "bugs": {
-    "url": "https://github.com/care-ecosystem/care_fe_plugin_template/issues"
+    "url": "https://github.com/care-ecosystem/care_eraktkosh_fe/issues"
   },
-  "homepage": "https://github.com/care-ecosystem/care_fe_plugin_template#readme",
+  "homepage": "https://github.com/care-ecosystem/care_eraktkosh_fe#readme",
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "@tanstack/react-query": "^5.72.2",
