@@ -10,8 +10,7 @@ const EraktkoshNoAccess: FC = () => {
 
   return (
     <EmptyState
-      className="rounded-xl border border-dashed bg-card"
-      icon={<ShieldAlertIcon className="size-6 text-muted-foreground" />}
+      icon={<ShieldAlertIcon className="size-6 text-primary" />}
       title={t("eraktkosh_no_access")}
       description={t("eraktkosh_no_access_hint")}
     />

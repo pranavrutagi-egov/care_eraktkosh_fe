@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useRouter, useSearch } from "@tanstack/react-router";
@@ -17,18 +17,21 @@ import {
   PAGE_SIZE,
 } from "@/lib/constants";
 import { cleanText } from "@/lib/bloodStock";
+import { matchFacilityLocation } from "@/lib/facilityLocation";
 import BloodCentreTable from "@/components/BloodCentreTable";
 import EraktkoshNoAccess from "@/components/EraktkoshNoAccess";
 import Page from "@/components/Page";
 import Pagination from "@/components/Pagination";
 import { TableSkeleton } from "@/components/SkeletonLoading";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import Autocomplete from "@/components/ui/autocomplete";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Label } from "@/components/ui/label";
-import { TooltipComponent } from "@/components/ui/tooltip";
+import MultiFilter from "@/components/ui/multi-filter/MultiFilter";
+import {
+  districtFilter,
+  stateFilter,
+} from "@/components/ui/multi-filter/filterConfigs";
 import useEraktkoshPermissions from "@/hooks/useEraktkoshPermissions";
 import type { EraktkoshState } from "@/types/eraktkosh";
 
@@ -85,6 +88,19 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
   const validDistrict = districtNames.has(districtCode);
   const hasFilters = !!master && !!stateCode;
 
+  const facilityLocation = matchFacilityLocation(permissions.facility, states);
+  const isApplyingDefaults = !stateCode && !!facilityLocation.stateCode;
+  useEffect(() => {
+    if (!isApplyingDefaults) return;
+    updateQuery({
+      state_code: facilityLocation.stateCode,
+      district_code: districtCode || facilityLocation.districtCode,
+      // Not a filter change by the user, so keep the page from the URL.
+      page: urlValue("page"),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isApplyingDefaults, facilityLocation.stateCode]);
+
   const params = {
     state_code: stateCode,
     // Omitted = all districts (backend default).
@@ -127,10 +143,7 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
         <div className="my-4">
           {permissions.isError ? (
             <EmptyState
-              className="rounded-xl border border-dashed bg-card"
-              icon={
-                <AlertCircleIcon className="size-6 text-muted-foreground" />
-              }
+              icon={<AlertCircleIcon className="size-6 text-primary" />}
               title={t("eraktkosh_permissions_failed")}
             />
           ) : (
@@ -140,6 +153,27 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
       </Page>
     );
   }
+
+  // A cleared state goes back to the facility's, if known.
+  const resetState = () =>
+    updateQuery({
+      state_code: facilityLocation.stateCode,
+      district_code: undefined,
+    });
+  const filterProps = {
+    onFilterChange: (key: string, [value]: string[]) =>
+      // Districts belong to a state, so a new state clears the district.
+      updateQuery({ district_code: undefined, [key]: value }),
+    onClearFilter: (key: string) =>
+      key === "state_code" ? resetState() : updateQuery({ [key]: undefined }),
+    onClearAll: resetState,
+  };
+  const stateFilters = stateFilter(
+    t("eraktkosh_state"),
+    states,
+    stateCode,
+    facilityLocation.stateCode,
+  );
 
   const statusOf = (e: unknown) => (e as { status?: number } | null)?.status;
 
@@ -179,13 +213,20 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
       );
     }
     if (!hasFilters) {
-      if (isMasterLoading && !master) return <TableSkeleton count={5} />;
+      if ((isMasterLoading && !master) || isApplyingDefaults)
+        return <TableSkeleton count={5} />;
       return (
         <EmptyState
-          className="rounded-xl border border-dashed bg-card"
-          icon={<MapPinIcon className="size-6 text-muted-foreground" />}
+          icon={<MapPinIcon className="size-6 text-primary" />}
           title={t("eraktkosh_select_filters")}
           description={t("eraktkosh_select_state_hint")}
+          action={
+            <MultiFilter
+              {...filterProps}
+              selectedFilters={stateFilters}
+              placeholder={t("eraktkosh_select_state")}
+            />
+          }
         />
       );
     }
@@ -203,8 +244,7 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
     if (centres.length === 0) {
       return (
         <EmptyState
-          className="rounded-xl border border-dashed bg-card"
-          icon={<DropletIcon className="size-6 text-muted-foreground" />}
+          icon={<DropletIcon className="size-6 text-primary" />}
           title={t("eraktkosh_no_blood_centres")}
           description={t("eraktkosh_try_adjusting_filters")}
         />
@@ -236,58 +276,20 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
         {t("eraktkosh_blood_centre_directory_description")}
       </p>
 
-      <div className="mt-4 flex flex-wrap items-end gap-2">
-        <div className="w-full space-y-2 sm:w-56">
-          <Label htmlFor="eraktkosh-state">{t("eraktkosh_state")}</Label>
-          <Autocomplete
-            id="eraktkosh-state"
-            popoverClassName="bg-card"
-            value={stateCode}
-            options={states.map((state) => ({
-              value: String(state.stateCode),
-              label: cleanText(state.stateName),
-            }))}
-            isLoading={isMasterLoading}
-            onChange={(value) =>
-              // Districts belong to a state, so a new state clears the district.
-              updateQuery({
-                state_code: value || undefined,
-                district_code: undefined,
-              })
-            }
-            placeholder={t("eraktkosh_select_state")}
-            inputPlaceholder={t("eraktkosh_search_state")}
-            align="start"
-            showClearButton
-          />
-        </div>
-        <div className="w-full space-y-2 sm:w-56">
-          <Label htmlFor="eraktkosh-district">{t("eraktkosh_district")}</Label>
-          <TooltipComponent
-            content={t("eraktkosh_choose_state_first")}
-            hidden={!!stateCode}
-          >
-            <span className="block">
-              <Autocomplete
-                id="eraktkosh-district"
-                popoverClassName="bg-card"
-                value={districtCode}
-                options={districts.map((district) => ({
-                  value: String(district.districtCode),
-                  label: cleanText(district.districtName),
-                }))}
-                onChange={(value) =>
-                  updateQuery({ district_code: value || undefined })
-                }
-                placeholder={t("eraktkosh_select_district")}
-                inputPlaceholder={t("eraktkosh_search_district")}
-                disabled={!stateCode}
-                align="start"
-                showClearButton
-              />
-            </span>
-          </TooltipComponent>
-        </div>
+      <div className="mt-4">
+        <MultiFilter
+          {...filterProps}
+          selectedFilters={{
+            ...stateFilters,
+            ...districtFilter(
+              "district_code",
+              t("eraktkosh_district"),
+              districts,
+              validDistrict ? districtCode : "",
+            ),
+          }}
+          disabled={!states.length}
+        />
       </div>
 
       <div className="my-4">{renderContent()}</div>
