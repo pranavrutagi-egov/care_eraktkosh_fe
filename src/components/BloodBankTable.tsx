@@ -39,13 +39,14 @@ const StockChips: FC<{ stock: ReturnType<typeof parseComponentStock> }> = ({
   const { t } = useTranslation(I18N_NAMESPACE);
   const present = BLOOD_GROUPS.filter((group) => stock[group]);
   if (!present.length) return <span className="text-muted-foreground">-</span>;
+  if (isOutOfStock(stock))
+    return (
+      <span className="text-sm font-medium text-destructive">
+        {t("eraktkosh_not_available")}
+      </span>
+    );
   return (
     <div className="flex max-w-56 flex-wrap gap-1 whitespace-normal">
-      {isOutOfStock(stock) && (
-        <span className="w-full text-sm font-medium text-destructive">
-          {t("eraktkosh_not_available")}
-        </span>
-      )}
       {present.map((group) => {
         const count = stock[group]!;
         const isNegative = count.qty === 0 && /^-/.test(count.raw);
