@@ -1,0 +1,157 @@
+import { ListFilter } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { Button } from "@/components/ui/button";
+import {
+  Filters,
+  type Filter,
+  type FilterFieldConfig,
+} from "@/components/ui/filters";
+import { cn } from "@/lib/utils";
+
+import { useFilterI18n } from "./useFilterI18n";
+import { FilterState, FilterValues } from "./utils/Utils";
+
+interface MultiFilterProps {
+  selectedFilters: Record<string, FilterState>;
+  onFilterChange: (filterKey: string, values: FilterValues) => void;
+  onClearAll: () => void;
+  onClearFilter: (filterKey: string) => void;
+  placeholder?: string;
+  className?: string;
+  triggerButtonClassName?: string;
+  clearAllButtonClassName?: string;
+  selectedBarClassName?: string;
+  selectedValueClassName?: string;
+  disabled?: boolean;
+  align?: "start" | "end";
+}
+
+/** Adapts CARE query filters to the CareUI filter framework. */
+export default function MultiFilter({
+  selectedFilters,
+  onFilterChange,
+  onClearAll,
+  onClearFilter,
+  placeholder,
+  className,
+  triggerButtonClassName,
+  clearAllButtonClassName,
+  selectedBarClassName,
+  selectedValueClassName,
+  disabled = false,
+  align = "start",
+}: MultiFilterProps) {
+  const { t } = useTranslation();
+  const i18n = useFilterI18n();
+  const [draftFilters, setDraftFilters] = useState<Filter<string>[]>([]);
+  const [filterIds, setFilterIds] = useState<Record<string, string>>({});
+
+  const activeFilters = Object.entries(selectedFilters).flatMap(
+    ([key, state]) => {
+      const values = state.selected;
+      return values.length
+        ? [
+            {
+              id: filterIds[key] ?? key,
+              field: key,
+              operator: "is",
+              values,
+            },
+          ]
+        : [];
+    },
+  );
+  const activeKeys = new Set(activeFilters.map((filter) => filter.field));
+  const filters = [
+    ...activeFilters,
+    ...draftFilters.filter((filter) => !activeKeys.has(filter.field)),
+  ];
+
+  const fields: FilterFieldConfig<string>[] = Object.entries(
+    selectedFilters,
+  ).map(([key, state]) => {
+    const { filter } = state;
+    const field: FilterFieldConfig<string> = {
+      key,
+      label: t(filter.label),
+      icon: filter.icon,
+      optionSize: filter.optionSize,
+      type: filter.mode === "single" ? "select" : "multiselect",
+      operators: [{ value: "is", label: t("is") }],
+      defaultOperator: "is",
+      options: filter.options.map((option) => ({
+        ...option,
+        label: t(option.label),
+      })),
+      disableClear: filter.disableClear,
+      disableOperatorUntilSelected: true,
+      chipClassName: selectedBarClassName,
+      valueClassName: cn(
+        "md:max-w-64 lg:max-w-80 xl:max-w-96",
+        selectedValueClassName,
+      ),
+      customValueRenderer: (values) =>
+        values.length ? filter.renderSelected?.(values) : t("select"),
+    };
+    return field;
+  });
+
+  const handleChange = (nextFilters: Filter<string>[]) => {
+    setFilterIds(
+      Object.fromEntries(
+        nextFilters.map((filter) => [filter.field, filter.id]),
+      ),
+    );
+    setDraftFilters(nextFilters.filter((filter) => filter.values.length === 0));
+
+    for (const next of nextFilters) {
+      const state = selectedFilters[next.field];
+      if (!state) continue;
+      const previous = filters.find((filter) => filter.field === next.field);
+      if (
+        JSON.stringify(previous?.values ?? []) !== JSON.stringify(next.values)
+      ) {
+        onFilterChange(next.field, next.values);
+      }
+    }
+    for (const previous of activeFilters) {
+      if (
+        !nextFilters.some((filter) => filter.field === previous.field) &&
+        !selectedFilters[previous.field].filter.disableClear
+      ) {
+        onClearFilter(previous.field);
+      }
+    }
+  };
+
+  return (
+    <fieldset disabled={disabled} className="min-w-0 border-0 p-0">
+      <Filters
+        filters={filters}
+        fields={fields}
+        onChange={handleChange}
+        onClearAll={() => {
+          setDraftFilters([]);
+          onClearAll();
+        }}
+        i18n={i18n}
+        align={align}
+        className={className}
+        clearAllButtonClassName={clearAllButtonClassName}
+        trigger={
+          <Button
+            type="button"
+            variant="outline"
+            className={cn("shadow-sm", triggerButtonClassName)}
+            disabled={disabled}
+          >
+            <ListFilter aria-hidden="true" />
+            {placeholder ?? t("filter")}
+          </Button>
+        }
+      />
+    </fieldset>
+  );
+}
