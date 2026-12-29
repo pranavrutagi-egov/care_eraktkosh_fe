@@ -1,7 +1,6 @@
 # care_eraktkosh_fe
 
-CARE frontend plugin. PRs are reviewed by care_ci; the rules live in
-`care-ecosystem/care_reviewer`. Keep this file under 60 lines — it is read on every review run.
+CARE frontend plugin. Keep this file under 60 lines.
 
 ## Identity
 **These four do not all agree.** Only `PLUGIN_SLUG` is load-bearing — the host keys this
