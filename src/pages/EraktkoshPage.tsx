@@ -7,7 +7,6 @@ import {
   DropletIcon,
   MapPinIcon,
   SearchIcon,
-  XCircleIcon,
 } from "lucide-react";
 
 import { apis } from "@/apis";
@@ -255,12 +254,6 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
         in_stock: undefined,
       }),
   };
-  const stateFilters = stateFilter(t("eraktkosh_state"), states, stateCode);
-  const componentFilters = componentFilter(
-    t("eraktkosh_component"),
-    components,
-    component ? componentCode : "",
-  );
 
   const status = (error as { status?: number } | null)?.status;
 
@@ -279,7 +272,7 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
       const masterStatus = (masterError as { status?: number } | null)?.status;
       return (
         <Alert variant="destructive">
-          <XCircleIcon />
+          <AlertCircleIcon />
           <AlertTitle>
             {masterStatus === 403
               ? t("eraktkosh_no_access")
@@ -287,16 +280,11 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
                 ? t("eraktkosh_upstream_unavailable")
                 : t("eraktkosh_master_failed")}
           </AlertTitle>
-          <AlertDescription>
+          <AlertDescription className="space-y-2">
             {isMasterEmpty && !isMasterError && (
               <p>{t("eraktkosh_master_unexpected")}</p>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-2"
-              onClick={() => refetchMaster()}
-            >
+            <Button variant="outline" size="sm" onClick={() => refetchMaster()}>
               {tCore("try_again")}
             </Button>
           </AlertDescription>
@@ -320,15 +308,6 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
                 ? t("eraktkosh_choose_component_hint")
                 : t("eraktkosh_no_components_hint")
             }
-            action={
-              components.length > 0 && (
-                <MultiFilter
-                  {...filterProps}
-                  selectedFilters={componentFilters}
-                  placeholder={t("eraktkosh_select_component")}
-                />
-              )
-            }
           />
         );
       }
@@ -337,35 +316,23 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
           icon={<MapPinIcon className="size-6 text-primary" />}
           title={t("eraktkosh_select_filters")}
           description={t("eraktkosh_select_filters_hint")}
-          action={
-            <MultiFilter
-              {...filterProps}
-              selectedFilters={stateFilters}
-              placeholder={t("eraktkosh_select_state")}
-            />
-          }
         />
       );
     }
     if (isError) {
       return (
         <Alert variant="destructive">
-          <XCircleIcon />
+          <AlertCircleIcon />
           <AlertTitle>
             {status === 502
               ? t("eraktkosh_upstream_unavailable")
               : t("eraktkosh_failed_to_load")}
           </AlertTitle>
-          <AlertDescription>
+          <AlertDescription className="space-y-2">
             {status === 502 && (
               <p>{t("eraktkosh_upstream_unavailable_hint")}</p>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-2"
-              onClick={() => refetch()}
-            >
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
               {tCore("try_again")}
             </Button>
           </AlertDescription>
@@ -381,7 +348,7 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
           description={t("eraktkosh_try_adjusting_filters")}
           action={
             hasNarrowing && (
-              <Button variant="tertiary" onClick={clearNarrowing}>
+              <Button variant="outline" onClick={clearNarrowing}>
                 {tCore("clear_filters")}
               </Button>
             )
@@ -404,9 +371,11 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
     <Page
       title={t("eraktkosh_blood_availability")}
       componentRight={
-        hasFilters && !isError && data ? (
+        hasFilters && !isError ? (
           <Badge variant="neutral" className="ml-2 w-max">
-            {t("eraktkosh_results_count", { count })}
+            {!data || isPlaceholderData
+              ? tCore("loading")
+              : t("eraktkosh_results_count", { count })}
           </Badge>
         ) : undefined
       }
@@ -418,49 +387,60 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
       <div className="mt-4 flex flex-wrap items-start gap-2">
         <InputGroup className="w-full sm:w-64">
           <InputGroupAddon>
-            <SearchIcon className="text-muted-foreground" />
+            <SearchIcon />
           </InputGroupAddon>
           <InputGroupInput
-            aria-label={t("eraktkosh_filter_by_name")}
-            placeholder={t("eraktkosh_filter_by_name")}
+            aria-label={tCore("search_by_name")}
+            placeholder={tCore("search_by_name")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </InputGroup>
-        <MultiFilter
-          {...filterProps}
-          selectedFilters={{
-            ...stateFilters,
-            ...districtFilter(
-              "district_id",
-              t("eraktkosh_district"),
-              districts,
-              validDistrict ? districtCode : "",
-            ),
-            ...componentFilters,
-            ...bloodGroupFilter(
-              t("eraktkosh_blood_group"),
-              bloodGroups,
-              bloodGroup,
-            ),
-            ...inStockFilter(
-              t("eraktkosh_in_stock"),
-              inStockOnly ? "true" : "",
-            ),
-          }}
-          disabled={!states.length}
-        />
+        <div className="w-full min-w-0 sm:w-auto">
+          <MultiFilter
+            {...filterProps}
+            selectedFilters={{
+              ...stateFilter(t("eraktkosh_state"), states, stateCode),
+              ...districtFilter(
+                "district_id",
+                t("eraktkosh_district"),
+                districts,
+                validDistrict ? districtCode : "",
+              ),
+              ...componentFilter(
+                t("eraktkosh_component"),
+                components,
+                component ? componentCode : "",
+              ),
+              ...bloodGroupFilter(
+                t("eraktkosh_blood_group"),
+                bloodGroups,
+                bloodGroup,
+              ),
+              ...inStockFilter(
+                t("eraktkosh_in_stock"),
+                inStockOnly ? "true" : "",
+              ),
+            }}
+            disabled={!states.length}
+            className="w-full min-w-0 items-start sm:w-auto sm:flex-row sm:flex-wrap sm:items-center"
+            triggerButtonClassName="self-start sm:self-center"
+            clearAllButtonClassName="self-center"
+          />
+        </div>
       </div>
 
       <div className="my-4">{renderContent()}</div>
 
       {hasFilters && !isError && count > PAGE_SIZE && (
-        <Pagination
-          data={{ totalCount: count }}
-          cPage={page}
-          defaultPerPage={PAGE_SIZE}
-          onChange={setPage}
-        />
+        <div className="mt-4 flex w-full justify-center">
+          <Pagination
+            data={{ totalCount: count }}
+            cPage={page}
+            defaultPerPage={PAGE_SIZE}
+            onChange={setPage}
+          />
+        </div>
       )}
     </Page>
   );

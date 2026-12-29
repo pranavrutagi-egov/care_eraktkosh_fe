@@ -2,12 +2,7 @@ import { FC, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useRouter, useSearch } from "@tanstack/react-router";
-import {
-  AlertCircleIcon,
-  DropletIcon,
-  MapPinIcon,
-  XCircleIcon,
-} from "lucide-react";
+import { AlertCircleIcon, DropletIcon, MapPinIcon } from "lucide-react";
 
 import { apis } from "@/apis";
 import {
@@ -169,7 +164,6 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
     onClearFilter: (key: string) => setFilter(key),
     onClearAll: () => setFilter("state_code"),
   };
-  const stateFilters = stateFilter(t("eraktkosh_state"), states, stateCode);
 
   const statusOf = (e: unknown) => (e as { status?: number } | null)?.status;
 
@@ -179,16 +173,11 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
     retry: () => unknown,
   ) => (
     <Alert variant="destructive">
-      <XCircleIcon />
+      <AlertCircleIcon />
       <AlertTitle>{titleText}</AlertTitle>
-      <AlertDescription>
+      <AlertDescription className="space-y-2">
         {hint && <p>{hint}</p>}
-        <Button
-          variant="outline"
-          size="sm"
-          className="mt-2"
-          onClick={() => retry()}
-        >
+        <Button variant="outline" size="sm" onClick={() => retry()}>
           {tCore("try_again")}
         </Button>
       </AlertDescription>
@@ -216,13 +205,6 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
           icon={<MapPinIcon className="size-6 text-primary" />}
           title={t("eraktkosh_select_filters")}
           description={t("eraktkosh_select_state_hint")}
-          action={
-            <MultiFilter
-              {...filterProps}
-              selectedFilters={stateFilters}
-              placeholder={t("eraktkosh_select_state")}
-            />
-          }
         />
       );
     }
@@ -261,9 +243,11 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
     <Page
       title={title}
       componentRight={
-        hasFilters && !isError && data ? (
+        hasFilters && !isError ? (
           <Badge variant="neutral" className="ml-2 w-max">
-            {t("eraktkosh_centres_count", { count })}
+            {!data || isPlaceholderData
+              ? tCore("loading")
+              : t("eraktkosh_centres_count", { count })}
           </Badge>
         ) : undefined
       }
@@ -276,7 +260,7 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
         <MultiFilter
           {...filterProps}
           selectedFilters={{
-            ...stateFilters,
+            ...stateFilter(t("eraktkosh_state"), states, stateCode),
             ...districtFilter(
               "district_code",
               t("eraktkosh_district"),
@@ -285,20 +269,25 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
             ),
           }}
           disabled={!states.length}
+          className="w-full min-w-0 items-start sm:w-auto sm:flex-row sm:flex-wrap sm:items-center"
+          triggerButtonClassName="self-start sm:self-center"
+          clearAllButtonClassName="self-center"
         />
       </div>
 
       <div className="my-4">{renderContent()}</div>
 
       {hasFilters && !isError && count > PAGE_SIZE && (
-        <Pagination
-          data={{ totalCount: count }}
-          cPage={page}
-          defaultPerPage={PAGE_SIZE}
-          onChange={(next) =>
-            updateQuery({ page: next > 1 ? String(next) : undefined })
-          }
-        />
+        <div className="mt-4 flex w-full justify-center">
+          <Pagination
+            data={{ totalCount: count }}
+            cPage={page}
+            defaultPerPage={PAGE_SIZE}
+            onChange={(next) =>
+              updateQuery({ page: next > 1 ? String(next) : undefined })
+            }
+          />
+        </div>
       )}
     </Page>
   );
