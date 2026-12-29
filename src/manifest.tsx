@@ -1,26 +1,49 @@
+import { DropletIcon } from "lucide-react";
+
 import en from "../public/locale/en.json";
+import routes from "./routes";
+
+// Core prefixes only a top-level navItem url with /facility/{id}/; children
+// urls are used as given (care_quick_assign does the same), so build them
+// from the current facility URL.
+const facilityPath = (path: string) => {
+  const match = window.location.pathname.match(
+    /^(.*\/facility\/[0-9a-fA-F-]{36})/,
+  );
+  return `${match ? match[1] : ""}/${path}`;
+};
 
 const manifest = {
   plugin: "care_eraktkosh",
-
-  // i18n translations merged into care_fe's i18n at runtime
   i18n: { en },
-
-  // URL routes handled by this plugin (raviger syntax). Keep in sync with routes.tsx.
-  routes: {},
-
-  // Components care_fe can inject into its own UI (careApp.components?.Name)
+  routes,
   components: {},
-
-  // Encounter detail page tabs
   encounterTabs: {},
-
-  // Links shown in the main sidebar
-  navItems: [],
-
-  // Links shown in the admin sidebar
+  navItems: [
+    {
+      id: "facility.eraktkosh",
+      name: "eRaktKosh",
+      url: "eraktkosh",
+      icon: <DropletIcon />,
+      children: [
+        {
+          id: "facility.eraktkosh.availability",
+          name: "Blood Availability",
+          get url() {
+            return facilityPath("eraktkosh/availability");
+          },
+        },
+        {
+          id: "facility.eraktkosh.directory",
+          name: "Blood Centre Directory",
+          get url() {
+            return facilityPath("eraktkosh/directory");
+          },
+        },
+      ],
+    },
+  ],
   adminNavItems: [],
-
   extends: [],
 };
 
