@@ -2,7 +2,12 @@ import { FC, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useRouter, useSearch } from "@tanstack/react-router";
-import { AlertCircleIcon, DropletIcon, MapPinIcon } from "lucide-react";
+import {
+  AlertCircleIcon,
+  DropletIcon,
+  MapPinIcon,
+  SearchIcon,
+} from "lucide-react";
 
 import { apis } from "@/apis";
 import {
@@ -22,6 +27,11 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import MultiFilter from "@/components/ui/multi-filter/MultiFilter";
 import {
   districtFilter,
@@ -30,6 +40,7 @@ import {
   typeFilter,
 } from "@/components/ui/multi-filter/filterConfigs";
 import useEraktkoshPermissions from "@/hooks/useEraktkoshPermissions";
+import { useUrlSearch } from "@/hooks/useUrlSearch";
 import type { EraktkoshState } from "@/types/eraktkosh";
 
 const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
@@ -61,6 +72,8 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
       replace: true,
     });
   };
+  const urlSearch = cleanText(urlValue("search"));
+  const [search, setSearch] = useUrlSearch(urlSearch, updateQuery);
 
   const canView = permissions.canView;
 
@@ -110,6 +123,7 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
     ...(validDistrict ? { district_code: districtCode } : {}),
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
+    ...(urlSearch ? { search: urlSearch } : {}),
     ...(type ? { type } : {}),
     ...(ownership ? { hospital_type: ownership } : {}),
   };
@@ -238,12 +252,17 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
           title={t("eraktkosh_no_blood_centres")}
           description={t("eraktkosh_try_adjusting_filters")}
           action={
-            (type || ownership) && (
+            (!!urlSearch || !!type || !!ownership) && (
               <Button
                 variant="outline"
-                onClick={() =>
-                  updateQuery({ type: undefined, hospital_type: undefined })
-                }
+                onClick={() => {
+                  setSearch("");
+                  updateQuery({
+                    search: undefined,
+                    type: undefined,
+                    hospital_type: undefined,
+                  });
+                }}
               >
                 {tCore("clear_filters")}
               </Button>
@@ -280,29 +299,42 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
         {t("eraktkosh_blood_centre_directory_description")}
       </p>
 
-      <div className="mt-4">
-        <MultiFilter
-          {...filterProps}
-          selectedFilters={{
-            ...stateFilter(t("eraktkosh_state"), states, stateCode),
-            ...districtFilter(
-              "district_code",
-              t("eraktkosh_district"),
-              districts,
-              validDistrict ? districtCode : "",
-            ),
-            ...typeFilter(
-              t("eraktkosh_type"),
-              t("eraktkosh_blood_storage_unit"),
-              type,
-            ),
-            ...ownershipFilter(t("eraktkosh_ownership"), ownership),
-          }}
-          disabled={!states.length}
-          className="w-full min-w-0 items-start sm:w-auto sm:flex-row sm:flex-wrap sm:items-center"
-          triggerButtonClassName="self-start sm:self-center"
-          clearAllButtonClassName="self-center"
-        />
+      <div className="mt-4 flex flex-wrap items-start gap-2">
+        <InputGroup className="w-full sm:w-64">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
+            aria-label={tCore("search_by_name")}
+            placeholder={tCore("search_by_name")}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </InputGroup>
+        <div className="w-full min-w-0 sm:w-auto">
+          <MultiFilter
+            {...filterProps}
+            selectedFilters={{
+              ...stateFilter(t("eraktkosh_state"), states, stateCode),
+              ...districtFilter(
+                "district_code",
+                t("eraktkosh_district"),
+                districts,
+                validDistrict ? districtCode : "",
+              ),
+              ...typeFilter(
+                t("eraktkosh_type"),
+                t("eraktkosh_blood_storage_unit"),
+                type,
+              ),
+              ...ownershipFilter(t("eraktkosh_ownership"), ownership),
+            }}
+            disabled={!states.length}
+            className="w-full min-w-0 items-start sm:w-auto sm:flex-row sm:flex-wrap sm:items-center"
+            triggerButtonClassName="self-start sm:self-center"
+            clearAllButtonClassName="self-center"
+          />
+        </div>
       </div>
 
       <div className="my-4">{renderContent()}</div>

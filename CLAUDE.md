@@ -23,7 +23,7 @@ both say `care_eraktkosh` and both are wrong for that purpose.
 - `routes` from `src/routes.tsx`, under `/facility/:facilityId/eraktkosh`:
   - `/` redirects to `/availability`, keeping the query string
   - `/availability` → `EraktkoshPage`; `/directory` → `BloodCentreDirectoryPage`
-  - filters, name search and page live in the URL on both pages (the directory has no search)
+  - filters, name search and page live in the URL on both pages
 - `i18n`: `public/locale/en.json`, keys prefixed `eraktkosh_`
 
 ## Integrates with
