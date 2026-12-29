@@ -1,6 +1,9 @@
 @config '../tailwind.config.js';
 
 .care-eraktkosh-container {
+  /* Core does not define this variable, which max-w-sm (EmptyState) needs. */
+  --container-sm: 24rem;
+
   @import 'tailwindcss/theme' layer(theme);
   @import 'tailwindcss/preflight' layer(base);
   @import 'tailwindcss/utilities' layer(utilities);
@@ -13,6 +16,6 @@
   .care-eraktkosh-container ::before,
   .care-eraktkosh-container ::backdrop,
   .care-eraktkosh-container ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--border, currentcolor);
   }
 }

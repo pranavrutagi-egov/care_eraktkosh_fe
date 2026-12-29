@@ -5,8 +5,8 @@
   "main": "src/index.tsx",
   "type": "module",
   "scripts": {
-    "dev": "vite preview & vite build --watch",
-    "start": "vite build --watch & vite preview --port 5177",
+    "dev": "vite preview & node scripts/watch-build.mjs",
+    "start": "node scripts/watch-build.mjs & vite preview --port 5177",
     "build": "node scripts/build-version.cjs && vite build",
     "build:version": "node scripts/build-version.cjs",
     "preview": "vite preview"
@@ -34,34 +34,39 @@
   },
   "homepage": "https://github.com/care-ecosystem/care_eraktkosh_fe#readme",
   "dependencies": {
-    "@hookform/resolvers": "^5.2.2",
-    "@tanstack/react-query": "^5.72.2",
+    "@base-ui/react": "1.9.0",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.487.0",
-    "raviger": "^5.0.0-2",
-    "react-hook-form": "^7.73.1",
-    "react-i18next": "^15.4.1",
-    "sonner": "^2.0.3",
-    "tailwind-merge": "^3.5.0",
-    "zod": "^3.24.2"
+    "lucide-react": "^1.17.0",
+    "tailwind-merge": "^3.6.0"
   },
   "peerDependencies": {
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "@tanstack/react-query": "^5.100.14",
+    "@tanstack/react-router": "1.170.46",
+    "i18next": "^27.2.4",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "react-i18next": "^18.0.3",
+    "sonner": "^2.0.7"
   },
   "devDependencies": {
-    "@originjs/vite-plugin-federation": "^1.4.0",
-    "@tailwindcss/vite": "^4.1.3",
-    "@types/node": "^22.14.1",
-    "@types/react": "^19.1.1",
-    "@types/react-dom": "^19.1.2",
-    "@vitejs/plugin-react-swc": "^4.2.3",
-    "eslint": "^9.24.0",
-    "eslint-plugin-react-hooks": "^5.2.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
+    "@originjs/vite-plugin-federation": "^1.4.1",
+    "@tailwindcss/vite": "^4.3.0",
+    "@tanstack/react-query": "^5.100.14",
+    "@tanstack/react-router": "1.170.46",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.2.15",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "i18next": "^27.2.4",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "react-i18next": "^18.0.3",
+    "sonner": "^2.0.7",
     "tailwindcss": "^4.1.3",
-    "typescript": "~5.8.3",
-    "vite": "^6.2.6"
+    "typescript": "^6.0.3",
+    "vite": "^8.0.14"
   }
 }

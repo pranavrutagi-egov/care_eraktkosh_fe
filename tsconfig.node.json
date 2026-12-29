@@ -10,6 +10,7 @@
     "isolatedModules": true,
     "moduleDetection": "force",
     "emitDeclarationOnly": true,
+    "outDir": "./node_modules/.tmp",
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
