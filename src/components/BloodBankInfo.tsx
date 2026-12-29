@@ -1,5 +1,7 @@
 import { FC } from "react";
+import { useTranslation } from "react-i18next";
 
+import { I18N_NAMESPACE, STORAGE_UNIT_TYPE } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { triggerFocus } from "@/components/ui/field-trigger-styles";
@@ -28,10 +30,17 @@ export const TypeBadges: FC<{ type: string; ownership: string }> = ({
   type,
   ownership,
 }) => {
+  const { t } = useTranslation(I18N_NAMESPACE);
   if (!type && !ownership) return "-";
   return (
     <>
-      {type && <Badge variant="secondary">{type}</Badge>}
+      {type && (
+        <Badge variant="secondary">
+          {type.toUpperCase() === STORAGE_UNIT_TYPE
+            ? t("eraktkosh_blood_storage_unit")
+            : type}
+        </Badge>
+      )}
       {ownership && <Badge variant="outline">{ownership}</Badge>}
     </>
   );

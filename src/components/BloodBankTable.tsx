@@ -125,16 +125,14 @@ const BloodBankTable: FC<BloodBankTableProps> = ({ banks, componentName }) => {
               <TableHead className="px-4">
                 {t("eraktkosh_blood_bank")}
               </TableHead>
-              <TableHead className="w-32 px-4 @7xl:w-40">
-                {t("eraktkosh_type")}
-              </TableHead>
+              <TableHead className="w-40 px-4">{t("eraktkosh_type")}</TableHead>
               <TableHead className="w-70 px-4 @5xl:w-76 @7xl:w-88">
                 {t("eraktkosh_contact")}
               </TableHead>
               <TableHead className="w-40 px-4 @5xl:w-56">
                 {t("eraktkosh_availability")}
               </TableHead>
-              <TableHead className="w-44 px-4 @7xl:w-48">
+              <TableHead className="w-40 px-4 @7xl:w-48">
                 {t("eraktkosh_last_updated")}
               </TableHead>
             </TableRow>

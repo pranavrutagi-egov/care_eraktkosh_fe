@@ -47,9 +47,7 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
               <TableHead className="px-4">
                 {t("eraktkosh_blood_centre")}
               </TableHead>
-              <TableHead className="w-36 px-4 @7xl:w-48">
-                {t("eraktkosh_type")}
-              </TableHead>
+              <TableHead className="w-40 px-4">{t("eraktkosh_type")}</TableHead>
               <TableHead className="w-44 px-4 @7xl:w-1/6">
                 {t("eraktkosh_district")}
               </TableHead>

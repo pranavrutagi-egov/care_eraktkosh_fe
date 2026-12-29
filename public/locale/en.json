@@ -7,6 +7,7 @@
   "eraktkosh_blood_centre_directory": "Blood Centre Directory",
   "eraktkosh_blood_centre_directory_description": "Blood banks and blood storage units from the national eRaktKosh portal",
   "eraktkosh_blood_group": "Blood group",
+  "eraktkosh_blood_storage_unit": "Blood Storage Unit",
   "eraktkosh_centres_count_one": "{{count}} blood centre",
   "eraktkosh_centres_count_other": "{{count}} blood centres",
   "eraktkosh_centres_failed_to_load": "Could not load blood centres",
