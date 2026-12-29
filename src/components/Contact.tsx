@@ -31,7 +31,7 @@ const Contact: FC<{ phone: string; email: string }> = ({ phone, email }) => {
               href={`mailto:${email}`}
               className={cn(
                 linkClass,
-                "max-w-56 truncate text-xs text-muted-foreground hover:text-foreground",
+                "max-w-56 truncate text-muted-foreground hover:text-foreground",
               )}
             >
               {email}
@@ -43,7 +43,7 @@ const Contact: FC<{ phone: string; email: string }> = ({ phone, email }) => {
               tabIndex={0}
               className={cn(
                 triggerFocus,
-                "max-w-56 truncate text-xs text-muted-foreground",
+                "max-w-56 truncate text-muted-foreground",
               )}
             >
               {email}
