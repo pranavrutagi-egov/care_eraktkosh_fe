@@ -1,15 +1,12 @@
 import { FC } from "react";
 import { useTranslation } from "react-i18next";
-import { MailIcon, PhoneOutgoingIcon } from "lucide-react";
 
 import { splitPhones } from "@/lib/bloodStock";
 import { cn } from "@/lib/utils";
 import { triggerFocus } from "@/components/ui/field-trigger-styles";
 import { TooltipComponent } from "@/components/ui/tooltip";
 
-/** Same classes as core's ContactLink (Common/ContactLink.tsx). */
-const linkClass = "text-primary hover:underline flex items-center gap-1";
-const iconClass = "size-3.5 shrink-0";
+const linkClass = "text-foreground underline-offset-4 hover:underline";
 const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
 
 const Contact: FC<{ phone: string; email: string }> = ({ phone, email }) => {
@@ -25,7 +22,6 @@ const Contact: FC<{ phone: string; email: string }> = ({ phone, email }) => {
           className={linkClass}
           aria-label={tCore("contact_link_call", { number: n })}
         >
-          <PhoneOutgoingIcon aria-hidden="true" className={iconClass} />
           {n}
         </a>
       ))}
@@ -35,16 +31,15 @@ const Contact: FC<{ phone: string; email: string }> = ({ phone, email }) => {
           {EMAIL.test(email) ? (
             <a
               href={`mailto:${email}`}
-              className={cn(linkClass, "max-w-56")}
+              className={cn(linkClass, "max-w-full truncate")}
               aria-label={tCore("contact_link_email", { email })}
             >
-              <MailIcon aria-hidden="true" className={iconClass} />
-              <span className="truncate">{email}</span>
+              {email}
             </a>
           ) : (
             <span
               tabIndex={0}
-              className={cn(triggerFocus, "max-w-56 truncate")}
+              className={cn(triggerFocus, "max-w-full truncate")}
             >
               {email}
             </span>
