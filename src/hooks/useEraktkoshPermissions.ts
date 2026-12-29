@@ -38,6 +38,7 @@ export default function useEraktkoshPermissions(facilityId: string) {
     (user.isError && !user.data) || (facility.isError && !facility.data);
 
   return {
+    facility: facility.data,
     canView,
     canUse,
     canManage,

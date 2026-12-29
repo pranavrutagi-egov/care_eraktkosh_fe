@@ -33,9 +33,10 @@ both say `care_eraktkosh` and both are wrong for that purpose.
 - Permissions on `facility.permissions`: `can_view_eraktkosh_integration` (enough for the page),
   `can_use_…`, `can_manage_…` (`useEraktkoshPermissions`); superusers pass.
 - Stock arrives as strings (`"A+Ve : 3, …"`) with odd spellings and negative counts. All parsing
-  is in `src/lib/bloodStock.ts`; negatives show as 0 with the raw value in a tooltip. `offline`
-  is used as the public portal does: backend sort key (live first, then newest `entryDate`) applied
-  before caching; "0" shows "Live". It never hides banks. `moderateStock` is still unused.
+  is in `src/lib/bloodStock.ts`; only groups above 0 get a pill, and an unreadable count an amber
+  "?". `offline` is used as the public portal does: backend sort key (live first, then newest
+  `entryDate`) applied before caching; "0" shows "Live". It never hides banks. `moderateStock` is
+  still unused.
 - Shared singletons in `vite.config.ts`: react, react-dom, react-i18next,
   @tanstack/react-query, @tanstack/react-router, sonner
 - `src/components/ui` is copied from care_fe; keep it identical (care_dvdms_fe has older copies of some).
@@ -43,8 +44,12 @@ both say `care_eraktkosh` and both are wrong for that purpose.
 
 ## Deliberate deviations
 - Blood-availability order and "Live" pill follow the public eRaktKosh portal (sorted in backend).
-- `ui/autocomplete.tsx` differs from core by the `SkeletonLoading` import path and the dropped
-  `ShortcutBadge`.
 - `src/index.css` is scoped to `.care-eraktkosh-container` (set by `Page`). Popups and drawers render
   outside it and are styled by core's stylesheet, which has the same `ui` classes. Radii and the
   default border use core's variables so both match; care_dvdms_fe hardcodes them.
+- `ui/multi-filter/` is core's, cut down to single-select option lists: `MultiFilter.tsx` and
+  `utils/Utils.tsx` drop the date, user and other domain pickers, operators, colour marks and
+  compact mode; `filterConfigs.tsx` is ours. No `useMultiFilterState`: it keeps the first options
+  and values it sees, but ours load late and depend on the state, so pages derive them from the URL.
+- State and component filters are required but clearable: a cleared one stays in the URL as an empty
+  param (`state_code=`), and defaults fill only when the param is absent.

@@ -20,7 +20,7 @@ export type BloodGroup = (typeof BLOOD_GROUPS)[number];
 export type StockCount = {
   /** Displayed quantity: never negative; null when the count is unreadable. */
   qty: number | null;
-  /** The upstream text, kept for a tooltip when it differs from `qty`. */
+  /** The upstream text, shown in a tooltip when `qty` is null. */
   raw: string;
 };
 
@@ -76,13 +76,6 @@ export function findComponent<T>(
   return Object.entries(components ?? {}).find(
     ([key]) => norm(key) === norm(name),
   )?.[1];
-}
-
-/** True only when every reported count is a known 0 (negatives read as 0). */
-export function isOutOfStock(
-  stock: Partial<Record<BloodGroup, StockCount>>,
-): boolean {
-  return Object.values(stock).every((count) => count.qty === 0);
 }
 
 /**

@@ -3,10 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { cleanText } from "@/lib/bloodStock";
 import { I18N_NAMESPACE } from "@/lib/constants";
-import { cn } from "@/lib/utils";
+import { NameAndAddress, TypeBadges } from "@/components/BloodBankInfo";
 import Contact from "@/components/Contact";
-import { Badge } from "@/components/ui/badge";
-import { triggerFocus } from "@/components/ui/field-trigger-styles";
 import {
   Table,
   TableBody,
@@ -15,7 +13,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TooltipComponent } from "@/components/ui/tooltip";
 import type { EraktkoshBloodCentre } from "@/types/eraktkosh";
 
 type BloodCentreTableProps = {
@@ -37,39 +34,27 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
     phone: cleanText(c.phone),
     email: cleanText(c.email),
     type: cleanText(c.type),
-    hospitalType: cleanText(c.hospitalType),
+    ownership: cleanText(c.hospitalType),
     district: districtNames.get(String(c.distId)) ?? "",
   }));
-  type Row = (typeof rows)[number];
-
-  const TypeBadges = ({ r }: { r: Row }) =>
-    (r.type || r.hospitalType) && (
-      <div className="flex flex-wrap gap-1">
-        {r.type && (
-          <Badge variant={r.type === "Blood Bank" ? "primary" : "secondary"}>
-            {r.type}
-          </Badge>
-        )}
-        {r.hospitalType && <Badge variant="outline">{r.hospitalType}</Badge>}
-      </div>
-    );
 
   return (
     <div className="@container">
-      <div className="hidden @3xl:block">
-        <Table>
+      <div className="hidden @4xl:block">
+        <Table className="table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[28%]">
+              <TableHead className="px-4">
                 {t("eraktkosh_blood_centre")}
               </TableHead>
-              <TableHead className="w-[14%]">
+              <TableHead className="w-38 px-4">{t("eraktkosh_type")}</TableHead>
+              <TableHead className="w-32 px-4">
+                {t("eraktkosh_ownership")}
+              </TableHead>
+              <TableHead className="w-44 px-4 @7xl:w-1/6">
                 {t("eraktkosh_district")}
               </TableHead>
-              <TableHead className="w-[36%]">
-                {t("eraktkosh_address")}
-              </TableHead>
-              <TableHead className="w-[22%]">
+              <TableHead className="w-64 px-4 @5xl:w-76 @7xl:w-1/4">
                 {t("eraktkosh_contact")}
               </TableHead>
             </TableRow>
@@ -77,35 +62,19 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
           <TableBody>
             {rows.map((r) => (
               <TableRow key={r.key}>
-                <TableCell className="whitespace-normal">
-                  <div className="flex flex-col gap-1">
-                    <span className="font-semibold">{r.name}</span>
-                    <TypeBadges r={r} />
-                  </div>
+                <TableCell className="px-4 py-3">
+                  <NameAndAddress name={r.name} address={r.address} />
                 </TableCell>
-                <TableCell>
-                  {r.district || (
-                    <span className="text-muted-foreground">-</span>
-                  )}
+                <TableCell className="px-4 py-3">
+                  <TypeBadges type={r.type} />
                 </TableCell>
-                <TableCell className="whitespace-normal">
-                  {r.address ? (
-                    <TooltipComponent content={r.address}>
-                      <p
-                        tabIndex={0}
-                        className={cn(
-                          triggerFocus,
-                          "line-clamp-2 text-sm text-muted-foreground",
-                        )}
-                      >
-                        {r.address}
-                      </p>
-                    </TooltipComponent>
-                  ) : (
-                    <span className="text-muted-foreground">-</span>
-                  )}
+                <TableCell className="px-4 py-3">
+                  <TypeBadges ownership={r.ownership} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="px-4 py-3 whitespace-normal">
+                  {r.district || "-"}
+                </TableCell>
+                <TableCell className="px-4 py-3">
                   <Contact phone={r.phone} email={r.email} />
                 </TableCell>
               </TableRow>
@@ -113,25 +82,20 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
           </TableBody>
         </Table>
       </div>
-      <ul className="flex flex-col gap-2 @3xl:hidden">
+      <ul className="flex flex-col gap-3 @4xl:hidden">
         {rows.map((r) => (
           <li
             key={r.key}
-            className="flex flex-col gap-2 rounded-md border bg-card p-3"
+            className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-sm shadow-xs"
           >
-            <div className="flex flex-col gap-1">
-              <span className="font-semibold">{r.name}</span>
-              <TypeBadges r={r} />
+            <NameAndAddress name={r.name} address={r.address} />
+            <div className="flex flex-wrap gap-1">
+              <TypeBadges type={r.type} ownership={r.ownership} />
             </div>
             {r.district && (
               <span className="text-xs text-muted-foreground">
                 {t("eraktkosh_district")}: {r.district}
               </span>
-            )}
-            {r.address && (
-              <p className="line-clamp-2 text-sm text-muted-foreground">
-                {r.address}
-              </p>
             )}
             <Contact phone={r.phone} email={r.email} />
           </li>

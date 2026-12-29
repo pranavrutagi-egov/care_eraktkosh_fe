@@ -16,3 +16,6 @@ export const STALE_ENTRY_DAYS = 7;
 
 /** Whole Blood, the component preselected when the master lists it. */
 export const DEFAULT_COMPONENT_CODE = "11";
+
+/** The portal's exact `type` values. */
+export const STORAGE_UNIT_TYPE = "BSU";
