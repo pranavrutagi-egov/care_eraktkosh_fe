@@ -37,6 +37,8 @@ export const apis = {
         search?: string;
         blood_group?: string;
         in_stock?: boolean;
+        type?: string;
+        hospital_type?: string;
       },
     ) =>
       request<PaginatedResponse<EraktkoshBloodAvailability>>(
@@ -51,6 +53,8 @@ export const apis = {
         district_code?: string;
         limit: number;
         offset: number;
+        type?: string;
+        hospital_type?: string;
       },
     ) =>
       request<PaginatedResponse<EraktkoshBloodCentre>>(
