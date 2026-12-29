@@ -5,6 +5,7 @@ import { useRouter, useSearch } from "@tanstack/react-router";
 import {
   AlertCircleIcon,
   DropletIcon,
+  InfoIcon,
   MapPinIcon,
   SearchIcon,
 } from "lucide-react";
@@ -35,6 +36,7 @@ import {
 } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { TooltipComponent } from "@/components/ui/tooltip";
 import { useDebounce } from "@/hooks/useDebounce";
 import type {
   EraktkoshBloodGroup,
@@ -454,6 +456,15 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
             }
             disabled={!states.length}
           />
+          <TooltipComponent content={t("eraktkosh_in_stock_tooltip")}>
+            <button
+              type="button"
+              aria-label={t("eraktkosh_in_stock_tooltip")}
+              className="hidden cursor-help md:block"
+            >
+              <InfoIcon className="size-4 text-gray-500" />
+            </button>
+          </TooltipComponent>
         </div>
       </div>
 

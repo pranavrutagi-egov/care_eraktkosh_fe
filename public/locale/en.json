@@ -18,6 +18,7 @@
   "eraktkosh_district": "District",
   "eraktkosh_failed_to_load": "Could not load availability",
   "eraktkosh_in_stock": "In stock",
+  "eraktkosh_in_stock_tooltip": "Shows only blood banks with the chosen blood component in stock, for the chosen blood group if one is set.",
   "eraktkosh_last_updated": "Last updated",
   "eraktkosh_live": "Live",
   "eraktkosh_master_failed": "Could not load states",
