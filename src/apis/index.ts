@@ -53,6 +53,7 @@ export const apis = {
         district_code?: string;
         limit: number;
         offset: number;
+        search?: string;
         type?: string;
         hospital_type?: string;
       },
