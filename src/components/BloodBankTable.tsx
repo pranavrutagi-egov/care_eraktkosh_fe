@@ -48,7 +48,7 @@ const StockChips: FC<{ stock: ReturnType<typeof parseComponentStock> }> = ({
       </span>
     );
   return (
-    <div className="grid w-max grid-cols-3 gap-1 @4xl:grid-cols-2 @5xl:grid-cols-3">
+    <div className="grid w-max grid-cols-3 gap-1 @4xl:grid-cols-2 @6xl:grid-cols-3">
       {shown.map((group) => {
         const { qty, raw } = stock[group]!;
         const chip = (
@@ -119,20 +119,25 @@ const BloodBankTable: FC<BloodBankTableProps> = ({ banks, componentName }) => {
   return (
     <div className="@container">
       <div className="hidden @4xl:block">
-        <Table className="table-fixed">
+        <Table className="min-w-240 table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead className="px-4">
+              <TableHead className="pr-2 pl-4 @6xl:pr-4">
                 {t("eraktkosh_blood_bank")}
               </TableHead>
-              <TableHead className="w-40 px-4">{t("eraktkosh_type")}</TableHead>
-              <TableHead className="w-70 px-4 @5xl:w-76 @7xl:w-88">
+              <TableHead className="w-34 px-2 @6xl:w-38 @6xl:px-4">
+                {t("eraktkosh_type")}
+              </TableHead>
+              <TableHead className="w-28 px-2 @6xl:w-32 @6xl:px-4">
+                {t("eraktkosh_ownership")}
+              </TableHead>
+              <TableHead className="w-56 px-2 @6xl:w-70 @6xl:px-4 @7xl:w-76">
                 {t("eraktkosh_contact")}
               </TableHead>
-              <TableHead className="w-40 px-4 @5xl:w-56">
+              <TableHead className="w-35 px-2 @6xl:w-56 @6xl:px-4">
                 {t("eraktkosh_availability")}
               </TableHead>
-              <TableHead className="w-40 px-4 @7xl:w-48">
+              <TableHead className="w-38 pr-4 pl-2 @6xl:w-42 @6xl:pl-4 @7xl:w-48">
                 {t("eraktkosh_last_updated")}
               </TableHead>
             </TableRow>
@@ -140,21 +145,22 @@ const BloodBankTable: FC<BloodBankTableProps> = ({ banks, componentName }) => {
           <TableBody>
             {rows.map((r) => (
               <TableRow key={r.bank.hospitalCode}>
-                <TableCell className="px-4 py-3">
+                <TableCell className="py-3 pr-2 pl-4 @6xl:pr-4">
                   <NameAndAddress name={r.name} address={r.address} />
                 </TableCell>
-                <TableCell className="px-4 py-3">
-                  <div className="flex flex-col items-start gap-1">
-                    <TypeBadges type={r.type} ownership={r.ownership} />
-                  </div>
+                <TableCell className="px-2 py-3 @6xl:px-4">
+                  <TypeBadges type={r.type} />
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="px-2 py-3 @6xl:px-4">
+                  <TypeBadges ownership={r.ownership} />
+                </TableCell>
+                <TableCell className="px-2 py-3 @6xl:px-4">
                   <Contact phone={r.contact.phone} email={r.contact.email} />
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="px-2 py-3 @6xl:px-4">
                   <StockChips stock={r.stock} />
                 </TableCell>
-                <TableCell className="px-4 py-3">
+                <TableCell className="py-3 pr-4 pl-2 @6xl:pl-4">
                   <div className="flex flex-col items-start gap-1">
                     <LastUpdated r={r} />
                     <StaleBadge r={r} />

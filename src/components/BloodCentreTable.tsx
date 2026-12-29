@@ -47,11 +47,14 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
               <TableHead className="px-4">
                 {t("eraktkosh_blood_centre")}
               </TableHead>
-              <TableHead className="w-40 px-4">{t("eraktkosh_type")}</TableHead>
+              <TableHead className="w-38 px-4">{t("eraktkosh_type")}</TableHead>
+              <TableHead className="w-32 px-4">
+                {t("eraktkosh_ownership")}
+              </TableHead>
               <TableHead className="w-44 px-4 @7xl:w-1/6">
                 {t("eraktkosh_district")}
               </TableHead>
-              <TableHead className="w-72 px-4 @5xl:w-80 @7xl:w-1/4">
+              <TableHead className="w-64 px-4 @5xl:w-76 @7xl:w-1/4">
                 {t("eraktkosh_contact")}
               </TableHead>
             </TableRow>
@@ -63,9 +66,10 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
                   <NameAndAddress name={r.name} address={r.address} />
                 </TableCell>
                 <TableCell className="px-4 py-3">
-                  <div className="flex flex-col items-start gap-1">
-                    <TypeBadges type={r.type} ownership={r.ownership} />
-                  </div>
+                  <TypeBadges type={r.type} />
+                </TableCell>
+                <TableCell className="px-4 py-3">
+                  <TypeBadges ownership={r.ownership} />
                 </TableCell>
                 <TableCell className="px-4 py-3 whitespace-normal">
                   {r.district || "-"}

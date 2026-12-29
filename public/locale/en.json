@@ -29,6 +29,7 @@
   "eraktkosh_no_components": "No blood components available",
   "eraktkosh_no_components_hint": "eRaktKosh did not return any components. Please try again later.",
   "eraktkosh_not_available": "Not available",
+  "eraktkosh_ownership": "Ownership",
   "eraktkosh_permissions_failed": "Could not check access",
   "eraktkosh_reported_value": "Reported by the blood bank as {{value}}",
   "eraktkosh_results_count_one": "{{count}} blood bank",

@@ -26,7 +26,7 @@ export const NameAndAddress: FC<{ name: string; address: string }> = ({
   </div>
 );
 
-export const TypeBadges: FC<{ type: string; ownership: string }> = ({
+export const TypeBadges: FC<{ type?: string; ownership?: string }> = ({
   type,
   ownership,
 }) => {
@@ -41,7 +41,7 @@ export const TypeBadges: FC<{ type: string; ownership: string }> = ({
             : type}
         </Badge>
       )}
-      {ownership && <Badge variant="outline">{ownership}</Badge>}
+      {ownership && <Badge variant="secondary">{ownership}</Badge>}
     </>
   );
 };
