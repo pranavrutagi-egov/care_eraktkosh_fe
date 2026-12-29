@@ -43,8 +43,11 @@ both say `care_eraktkosh` and both are wrong for that purpose.
 
 ## Deliberate deviations
 - Blood-availability order and "Live" pill follow the public eRaktKosh portal (sorted in backend).
-- `ui/autocomplete.tsx` differs from core by the `SkeletonLoading` import path and the dropped
-  `ShortcutBadge`.
 - `src/index.css` is scoped to `.care-eraktkosh-container` (set by `Page`). Popups and drawers render
   outside it and are styled by core's stylesheet, which has the same `ui` classes. Radii and the
   default border use core's variables so both match; care_dvdms_fe hardcodes them.
+- `ui/multi-filter/` is core's, cut down to single-select option lists: `MultiFilter.tsx` and
+  `utils/Utils.tsx` drop the date, user and other domain pickers, operators, colour marks and
+  compact mode; `filterConfigs.tsx` is ours. No `useMultiFilterState`: it keeps the first options
+  and values it sees, but ours load late and depend on the state, so pages derive them from the URL.
+- State and component filters are required: at their default value they have no remove button.
