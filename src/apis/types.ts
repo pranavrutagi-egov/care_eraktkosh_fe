@@ -12,10 +12,3 @@ export enum HttpMethod {
   PATCH = "PATCH",
   DELETE = "DELETE",
 }
-
-export interface PaginatedResponse<T> {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: T[];
-}
