@@ -50,4 +50,5 @@ both say `care_eraktkosh` and both are wrong for that purpose.
   `utils/Utils.tsx` drop the date, user and other domain pickers, operators, colour marks and
   compact mode; `filterConfigs.tsx` is ours. No `useMultiFilterState`: it keeps the first options
   and values it sees, but ours load late and depend on the state, so pages derive them from the URL.
-- State and component filters are required: at their default value they have no remove button.
+- State and component filters are required but clearable: a cleared one stays in the URL as an empty
+  param (`state_code=`), and defaults fill only when the param is absent.

@@ -17,14 +17,12 @@ import type {
 import { GenericSelectedBadge } from "./genericFilter";
 import type { FilterOption, FilterState } from "./utils/Utils";
 
-/** `defaultValue` can't be removed, as removing it would bring it straight back. */
 const optionsFilter = (
   key: string,
   label: string,
   icon: ReactNode,
   options: FilterOption[],
   value: string,
-  defaultValue?: string,
 ): Record<string, FilterState> => ({
   [key]: {
     filter: {
@@ -33,7 +31,6 @@ const optionsFilter = (
       icon,
       options,
       mode: "single",
-      disableClear: !!value && value === defaultValue,
       renderSelected: ([selected]) => (
         <GenericSelectedBadge
           selectedValue={
@@ -53,7 +50,6 @@ export const stateFilter = (
   label: string,
   states: EraktkoshState[],
   value: string,
-  defaultValue?: string,
 ) =>
   optionsFilter(
     "state_code",
@@ -64,7 +60,6 @@ export const stateFilter = (
       label: cleanText(s.stateName),
     })),
     value,
-    defaultValue,
   );
 
 /** Left out until a state with districts is chosen. */
@@ -91,7 +86,6 @@ export const componentFilter = (
   label: string,
   components: EraktkoshComponent[],
   value: string,
-  defaultValue?: string,
 ) =>
   components.length
     ? optionsFilter(
@@ -103,7 +97,6 @@ export const componentFilter = (
           label: cleanText(c.componentName),
         })),
         value,
-        defaultValue,
       )
     : {};
 

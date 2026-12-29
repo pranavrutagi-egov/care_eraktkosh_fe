@@ -62,18 +62,20 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
   const router = useRouter();
   // Filters live in the URL, so reload and back restore them.
   const qs = useSearch({ strict: false }) as Record<string, unknown>;
-  const urlValue = (key: string) => (qs[key] == null ? "" : String(qs[key]));
-  const stateCode = urlValue("state_code");
-  const districtCode = urlValue("district_id");
-  const componentCode = urlValue("component_id");
-  const bloodGroup = urlValue("blood_group");
+  const urlValue = (key: string) =>
+    qs[key] == null ? undefined : String(qs[key]);
+  const stateCode = urlValue("state_code") ?? "";
+  const districtCode = urlValue("district_id") ?? "";
+  const componentCode = urlValue("component_id") ?? "";
+  const bloodGroup = urlValue("blood_group") ?? "";
   const inStockOnly = urlValue("in_stock") === "true";
   const page = Math.max(1, Number(urlValue("page")) || 1);
-  // Any change other than the page itself goes back to page 1.
+  // Any change other than the page itself goes back to page 1. An empty value
+  // stays in the URL: it marks a required filter the user cleared.
   const updateQuery = (patch: Record<string, string | undefined>) => {
     const params = new URLSearchParams(router.state.location.searchStr);
     Object.entries({ page: undefined, ...patch }).forEach(([key, value]) =>
-      value ? params.set(key, value) : params.delete(key),
+      value === undefined ? params.delete(key) : params.set(key, value),
     );
     const query = params.toString();
     router.navigate({
@@ -147,17 +149,20 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
     state_code: facilityLocation.stateCode,
     component_id: defaultComponent && String(defaultComponent.componentCode),
   };
+  // Only a missing param gets its default; an empty one was cleared.
+  const isStateMissing = urlValue("state_code") === undefined;
   const isApplyingDefaults =
-    (!stateCode && !!defaults.state_code) ||
-    (!componentCode && !!defaults.component_id);
+    (isStateMissing && !!defaults.state_code) ||
+    (urlValue("component_id") === undefined && !!defaults.component_id);
   useEffect(() => {
     if (!isApplyingDefaults) return;
     updateQuery({
-      state_code: stateCode || defaults.state_code,
+      state_code: urlValue("state_code") ?? defaults.state_code,
       // With a state in the URL, no district means all districts.
       district_id:
-        districtCode || (stateCode ? undefined : facilityLocation.districtCode),
-      component_id: componentCode || defaults.component_id,
+        districtCode ||
+        (isStateMissing ? facilityLocation.districtCode : undefined),
+      component_id: urlValue("component_id") ?? defaults.component_id,
       // Not a filter change by the user, so keep the page from the URL.
       page: urlValue("page"),
     });
@@ -232,10 +237,9 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
     );
   }
 
-  // A cleared required filter goes back to its default.
   const setFilter = (key: string, value?: string) =>
     updateQuery({
-      [key]: value || defaults[key],
+      [key]: value || (key in defaults ? "" : undefined),
       // Districts belong to a state, so a new state clears the district.
       ...(key === "state_code" ? { district_id: undefined } : {}),
     });
@@ -244,23 +248,18 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
     onClearFilter: (key: string) => setFilter(key),
     onClearAll: () =>
       updateQuery({
-        ...defaults,
+        state_code: "",
+        component_id: "",
         district_id: undefined,
         blood_group: undefined,
         in_stock: undefined,
       }),
   };
-  const stateFilters = stateFilter(
-    t("eraktkosh_state"),
-    states,
-    stateCode,
-    defaults.state_code,
-  );
+  const stateFilters = stateFilter(t("eraktkosh_state"), states, stateCode);
   const componentFilters = componentFilter(
     t("eraktkosh_component"),
     components,
     component ? componentCode : "",
-    defaults.component_id,
   );
 
   const status = (error as { status?: number } | null)?.status;

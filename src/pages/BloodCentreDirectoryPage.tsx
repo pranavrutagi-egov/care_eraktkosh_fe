@@ -44,15 +44,17 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
   const router = useRouter();
   // Filters live in the URL, so reload and back restore them.
   const qs = useSearch({ strict: false }) as Record<string, unknown>;
-  const urlValue = (key: string) => (qs[key] == null ? "" : String(qs[key]));
-  const stateCode = urlValue("state_code");
-  const districtCode = urlValue("district_code");
+  const urlValue = (key: string) =>
+    qs[key] == null ? undefined : String(qs[key]);
+  const stateCode = urlValue("state_code") ?? "";
+  const districtCode = urlValue("district_code") ?? "";
   const page = Math.max(1, Number(urlValue("page")) || 1);
-  // Any change other than the page itself goes back to page 1.
+  // Any change other than the page itself goes back to page 1. An empty value
+  // stays in the URL: it marks a required filter the user cleared.
   const updateQuery = (patch: Record<string, string | undefined>) => {
     const params = new URLSearchParams(router.state.location.searchStr);
     Object.entries({ page: undefined, ...patch }).forEach(([key, value]) =>
-      value ? params.set(key, value) : params.delete(key),
+      value === undefined ? params.delete(key) : params.set(key, value),
     );
     const query = params.toString();
     router.navigate({
@@ -89,7 +91,9 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
   const hasFilters = !!master && !!stateCode;
 
   const facilityLocation = matchFacilityLocation(permissions.facility, states);
-  const isApplyingDefaults = !stateCode && !!facilityLocation.stateCode;
+  // Only a missing param gets its default; an empty one was cleared.
+  const isApplyingDefaults =
+    urlValue("state_code") === undefined && !!facilityLocation.stateCode;
   useEffect(() => {
     if (!isApplyingDefaults) return;
     updateQuery({
@@ -154,26 +158,18 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
     );
   }
 
-  // A cleared state goes back to the facility's, if known.
-  const resetState = () =>
+  const setFilter = (key: string, value?: string) =>
     updateQuery({
-      state_code: facilityLocation.stateCode,
+      // Districts belong to a state, so a new state clears the district.
       district_code: undefined,
+      [key]: value || (key === "state_code" ? "" : undefined),
     });
   const filterProps = {
-    onFilterChange: (key: string, [value]: string[]) =>
-      // Districts belong to a state, so a new state clears the district.
-      updateQuery({ district_code: undefined, [key]: value }),
-    onClearFilter: (key: string) =>
-      key === "state_code" ? resetState() : updateQuery({ [key]: undefined }),
-    onClearAll: resetState,
+    onFilterChange: (key: string, [value]: string[]) => setFilter(key, value),
+    onClearFilter: (key: string) => setFilter(key),
+    onClearAll: () => setFilter("state_code"),
   };
-  const stateFilters = stateFilter(
-    t("eraktkosh_state"),
-    states,
-    stateCode,
-    facilityLocation.stateCode,
-  );
+  const stateFilters = stateFilter(t("eraktkosh_state"), states, stateCode);
 
   const statusOf = (e: unknown) => (e as { status?: number } | null)?.status;
 
