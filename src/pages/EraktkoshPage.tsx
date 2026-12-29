@@ -5,6 +5,7 @@ import { useRouter, useSearch } from "@tanstack/react-router";
 import {
   AlertCircleIcon,
   DropletIcon,
+  InfoIcon,
   MapPinIcon,
   SearchIcon,
 } from "lucide-react";
@@ -33,6 +34,9 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { TooltipComponent } from "@/components/ui/tooltip";
 import { useDebounce } from "@/hooks/useDebounce";
 import type {
   EraktkoshBloodGroup,
@@ -44,7 +48,6 @@ import {
   bloodGroupFilter,
   componentFilter,
   districtFilter,
-  inStockFilter,
   ownershipFilter,
   stateFilter,
   typeFilter,
@@ -395,55 +398,73 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
         {t("eraktkosh_blood_availability_description")}
       </p>
 
-      <div className="mt-4 flex flex-wrap items-start gap-2">
-        <InputGroup className="w-full sm:w-64">
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-          <InputGroupInput
-            aria-label={tCore("search_by_name")}
-            placeholder={tCore("search_by_name")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </InputGroup>
-        <div className="w-full min-w-0 sm:w-auto">
-          <MultiFilter
-            {...filterProps}
-            selectedFilters={{
-              ...stateFilter(t("eraktkosh_state"), states, stateCode),
-              ...districtFilter(
-                "district_id",
-                t("eraktkosh_district"),
-                districts,
-                validDistrict ? districtCode : "",
-              ),
-              ...componentFilter(
-                t("eraktkosh_component"),
-                components,
-                component ? componentCode : "",
-              ),
-              ...bloodGroupFilter(
-                t("eraktkosh_blood_group"),
-                bloodGroups,
-                bloodGroup,
-              ),
-              ...inStockFilter(
-                t("eraktkosh_in_stock"),
-                inStockOnly ? "true" : "",
-              ),
-              ...typeFilter(
-                t("eraktkosh_type"),
-                t("eraktkosh_blood_storage_unit"),
-                type,
-              ),
-              ...ownershipFilter(t("eraktkosh_ownership"), ownership),
-            }}
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <div className="flex min-w-0 flex-wrap items-start gap-2">
+          <InputGroup className="w-full sm:w-64">
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput
+              aria-label={tCore("search_by_name")}
+              placeholder={tCore("search_by_name")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </InputGroup>
+          <div className="w-full min-w-0 sm:w-auto">
+            <MultiFilter
+              {...filterProps}
+              selectedFilters={{
+                ...stateFilter(t("eraktkosh_state"), states, stateCode),
+                ...districtFilter(
+                  "district_id",
+                  t("eraktkosh_district"),
+                  districts,
+                  validDistrict ? districtCode : "",
+                ),
+                ...componentFilter(
+                  t("eraktkosh_component"),
+                  components,
+                  component ? componentCode : "",
+                ),
+                ...bloodGroupFilter(
+                  t("eraktkosh_blood_group"),
+                  bloodGroups,
+                  bloodGroup,
+                ),
+                ...typeFilter(
+                  t("eraktkosh_type"),
+                  t("eraktkosh_blood_storage_unit"),
+                  type,
+                ),
+                ...ownershipFilter(t("eraktkosh_ownership"), ownership),
+              }}
+              disabled={!states.length}
+              className="w-full min-w-0 items-start sm:w-auto sm:flex-row sm:flex-wrap sm:items-center"
+              triggerButtonClassName="self-start sm:self-center"
+              clearAllButtonClassName="self-center"
+            />
+          </div>
+        </div>
+        <div className="flex h-12 shrink-0 items-center gap-2 whitespace-nowrap md:h-10">
+          <Label htmlFor="eraktkosh-in-stock">{t("eraktkosh_in_stock")}</Label>
+          <Switch
+            id="eraktkosh-in-stock"
+            checked={inStockOnly}
+            onCheckedChange={(checked) =>
+              setFilter("in_stock", checked ? "true" : undefined)
+            }
             disabled={!states.length}
-            className="w-full min-w-0 items-start sm:w-auto sm:flex-row sm:flex-wrap sm:items-center"
-            triggerButtonClassName="self-start sm:self-center"
-            clearAllButtonClassName="self-center"
           />
+          <TooltipComponent content={t("eraktkosh_in_stock_tooltip")}>
+            <button
+              type="button"
+              aria-label={t("eraktkosh_in_stock_tooltip")}
+              className="hidden cursor-help md:block"
+            >
+              <InfoIcon className="size-4 text-gray-500" />
+            </button>
+          </TooltipComponent>
         </div>
       </div>
 

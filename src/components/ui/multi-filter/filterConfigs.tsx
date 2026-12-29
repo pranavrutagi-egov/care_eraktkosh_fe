@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import {
   Building2Icon,
-  CircleCheckIcon,
   DropletIcon,
   DropletsIcon,
   LandmarkIcon,
@@ -142,14 +141,5 @@ export const ownershipFilter = (label: string, value: string) =>
     label,
     <LandmarkIcon className="size-4" />,
     OWNERSHIPS.map((ownership) => ({ value: ownership, label: ownership })),
-    value,
-  );
-
-export const inStockFilter = (label: string, value: string) =>
-  optionsFilter(
-    "in_stock",
-    label,
-    <CircleCheckIcon className="size-4" />,
-    [{ value: "true", label: "yes" }],
     value,
   );
