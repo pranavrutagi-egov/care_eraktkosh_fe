@@ -33,9 +33,10 @@ both say `care_eraktkosh` and both are wrong for that purpose.
 - Permissions on `facility.permissions`: `can_view_eraktkosh_integration` (enough for the page),
   `can_use_…`, `can_manage_…` (`useEraktkoshPermissions`); superusers pass.
 - Stock arrives as strings (`"A+Ve : 3, …"`) with odd spellings and negative counts. All parsing
-  is in `src/lib/bloodStock.ts`; negatives show as 0 with the raw value in a tooltip. `offline`
-  is used as the public portal does: backend sort key (live first, then newest `entryDate`) applied
-  before caching; "0" shows "Live". It never hides banks. `moderateStock` is still unused.
+  is in `src/lib/bloodStock.ts`; only groups above 0 get a pill, and an unreadable count an amber
+  "?". `offline` is used as the public portal does: backend sort key (live first, then newest
+  `entryDate`) applied before caching; "0" shows "Live". It never hides banks. `moderateStock` is
+  still unused.
 - Shared singletons in `vite.config.ts`: react, react-dom, react-i18next,
   @tanstack/react-query, @tanstack/react-router, sonner
 - `src/components/ui` is copied from care_fe; keep it identical (care_dvdms_fe has older copies of some).

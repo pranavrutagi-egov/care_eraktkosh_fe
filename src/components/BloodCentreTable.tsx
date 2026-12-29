@@ -5,7 +5,6 @@ import { cleanText } from "@/lib/bloodStock";
 import { I18N_NAMESPACE } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import Contact from "@/components/Contact";
-import { Badge } from "@/components/ui/badge";
 import { triggerFocus } from "@/components/ui/field-trigger-styles";
 import {
   Table,
@@ -36,36 +35,24 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
     address: cleanText(c.address),
     phone: cleanText(c.phone),
     email: cleanText(c.email),
-    type: cleanText(c.type),
-    hospitalType: cleanText(c.hospitalType),
+    type: [cleanText(c.type), cleanText(c.hospitalType)]
+      .filter(Boolean)
+      .join(" · "),
     district: districtNames.get(String(c.distId)) ?? "",
   }));
-  type Row = (typeof rows)[number];
-
-  const TypeBadges = ({ r }: { r: Row }) =>
-    (r.type || r.hospitalType) && (
-      <div className="flex flex-wrap gap-1">
-        {r.type && <Badge variant="secondary">{r.type}</Badge>}
-        {r.hospitalType && <Badge variant="outline">{r.hospitalType}</Badge>}
-      </div>
-    );
 
   return (
     <div className="@container">
       <div className="hidden @3xl:block">
-        <Table>
+        <Table className="table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[28%]">
-                {t("eraktkosh_blood_centre")}
-              </TableHead>
-              <TableHead className="w-[14%]">
+              <TableHead>{t("eraktkosh_blood_centre")}</TableHead>
+              <TableHead className="w-40 @7xl:w-1/6">
                 {t("eraktkosh_district")}
               </TableHead>
-              <TableHead className="w-[36%]">
-                {t("eraktkosh_address")}
-              </TableHead>
-              <TableHead className="w-[22%]">
+              <TableHead>{t("eraktkosh_address")}</TableHead>
+              <TableHead className="w-68 @7xl:w-1/5">
                 {t("eraktkosh_contact")}
               </TableHead>
             </TableRow>
@@ -73,19 +60,19 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
           <TableBody>
             {rows.map((r) => (
               <TableRow key={r.key}>
-                <TableCell className="whitespace-normal">
-                  <div className="flex flex-col gap-1">
-                    <span className="font-semibold">{r.name}</span>
-                    <TypeBadges r={r} />
-                  </div>
+                <TableCell className="wrap-break-word whitespace-normal">
+                  <div className="font-medium">{r.name}</div>
+                  <div className="text-muted-foreground">{r.type}</div>
                 </TableCell>
-                <TableCell>{r.district || "-"}</TableCell>
                 <TableCell className="whitespace-normal">
+                  {r.district || "-"}
+                </TableCell>
+                <TableCell className="wrap-break-word whitespace-normal text-muted-foreground">
                   {r.address ? (
                     <TooltipComponent content={r.address}>
                       <p
                         tabIndex={0}
-                        className={cn(triggerFocus, "line-clamp-2")}
+                        className={cn(triggerFocus, "line-clamp-3")}
                       >
                         {r.address}
                       </p>
@@ -108,9 +95,9 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
             key={r.key}
             className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-sm shadow-xs"
           >
-            <div className="flex flex-col gap-1">
-              <span className="font-semibold">{r.name}</span>
-              <TypeBadges r={r} />
+            <div>
+              <div className="font-medium">{r.name}</div>
+              <div className="text-muted-foreground">{r.type}</div>
             </div>
             {r.district && (
               <span className="text-xs text-muted-foreground">
@@ -118,9 +105,7 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
               </span>
             )}
             {r.address && (
-              <p className="line-clamp-2 text-sm text-muted-foreground">
-                {r.address}
-              </p>
+              <p className="line-clamp-2 text-muted-foreground">{r.address}</p>
             )}
             <Contact phone={r.phone} email={r.email} />
           </li>
