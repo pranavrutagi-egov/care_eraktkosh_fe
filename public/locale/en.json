@@ -1,5 +1,4 @@
 {
-  "eraktkosh_address": "Address",
   "eraktkosh_availability": "Availability",
   "eraktkosh_blood_availability": "Blood Availability",
   "eraktkosh_blood_availability_description": "Live blood stock of blood banks, from the national eRaktKosh portal",
@@ -39,6 +38,7 @@
   "eraktkosh_stale_entry": "Over {{count}} days old",
   "eraktkosh_state": "State",
   "eraktkosh_try_adjusting_filters": "Try adjusting your filters.",
+  "eraktkosh_type": "Type",
   "eraktkosh_upstream_unavailable": "eRaktKosh is unavailable",
   "eraktkosh_upstream_unavailable_hint": "Please try again shortly."
 }

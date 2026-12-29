@@ -11,6 +11,7 @@ import {
 } from "@/lib/bloodStock";
 import { I18N_NAMESPACE, STALE_ENTRY_DAYS } from "@/lib/constants";
 import { cn, formatDateTime } from "@/lib/utils";
+import { NameAndAddress, TypeBadges } from "@/components/BloodBankInfo";
 import Contact from "@/components/Contact";
 import { Badge } from "@/components/ui/badge";
 import { triggerFocus } from "@/components/ui/field-trigger-styles";
@@ -47,7 +48,7 @@ const StockChips: FC<{ stock: ReturnType<typeof parseComponentStock> }> = ({
       </span>
     );
   return (
-    <div className="grid w-max grid-cols-3 gap-1">
+    <div className="grid w-max grid-cols-3 gap-1 @4xl:grid-cols-2 @5xl:grid-cols-3">
       {shown.map((group) => {
         const { qty, raw } = stock[group]!;
         const chip = (
@@ -91,9 +92,8 @@ const BloodBankTable: FC<BloodBankTableProps> = ({ banks, componentName }) => {
         bank.offline !== "0" &&
         !!entryDate &&
         Date.now() - entryDate.getTime() > STALE_ENTRY_DAYS * DAY_MS,
-      type: [cleanText(bank.type), cleanText(bank.hospitalType)]
-        .filter(Boolean)
-        .join(" · "),
+      type: cleanText(bank.type),
+      ownership: cleanText(bank.hospitalType),
       name: cleanText(bank.hospitalname) || "-",
       address: cleanText(bank.hospitaladd),
     };
@@ -122,15 +122,19 @@ const BloodBankTable: FC<BloodBankTableProps> = ({ banks, componentName }) => {
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead>{t("eraktkosh_blood_bank")}</TableHead>
-              <TableHead>{t("eraktkosh_address")}</TableHead>
-              <TableHead className="w-60 @5xl:w-68">
+              <TableHead className="px-4">
+                {t("eraktkosh_blood_bank")}
+              </TableHead>
+              <TableHead className="w-32 px-4 @7xl:w-40">
+                {t("eraktkosh_type")}
+              </TableHead>
+              <TableHead className="w-70 px-4 @5xl:w-76 @7xl:w-88">
                 {t("eraktkosh_contact")}
               </TableHead>
-              <TableHead className="w-52 @7xl:w-1/6">
+              <TableHead className="w-40 px-4 @5xl:w-56">
                 {t("eraktkosh_availability")}
               </TableHead>
-              <TableHead className="w-40 @7xl:w-1/8">
+              <TableHead className="w-44 px-4 @7xl:w-48">
                 {t("eraktkosh_last_updated")}
               </TableHead>
             </TableRow>
@@ -138,31 +142,21 @@ const BloodBankTable: FC<BloodBankTableProps> = ({ banks, componentName }) => {
           <TableBody>
             {rows.map((r) => (
               <TableRow key={r.bank.hospitalCode}>
-                <TableCell className="wrap-break-word whitespace-normal">
-                  <div className="font-medium">{r.name}</div>
-                  <div className="text-muted-foreground">{r.type}</div>
+                <TableCell className="px-4 py-3">
+                  <NameAndAddress name={r.name} address={r.address} />
                 </TableCell>
-                <TableCell className="wrap-break-word whitespace-normal text-muted-foreground">
-                  {r.address ? (
-                    <TooltipComponent content={r.address}>
-                      <p
-                        tabIndex={0}
-                        className={cn(triggerFocus, "line-clamp-3")}
-                      >
-                        {r.address}
-                      </p>
-                    </TooltipComponent>
-                  ) : (
-                    "-"
-                  )}
+                <TableCell className="px-4 py-3">
+                  <div className="flex flex-col items-start gap-1">
+                    <TypeBadges type={r.type} ownership={r.ownership} />
+                  </div>
                 </TableCell>
-                <TableCell>
+                <TableCell className="px-4 py-3">
                   <Contact phone={r.contact.phone} email={r.contact.email} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="px-4 py-3">
                   <StockChips stock={r.stock} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="px-4 py-3">
                   <div className="flex flex-col items-start gap-1">
                     <LastUpdated r={r} />
                     <StaleBadge r={r} />
@@ -179,13 +173,10 @@ const BloodBankTable: FC<BloodBankTableProps> = ({ banks, componentName }) => {
             key={r.bank.hospitalCode}
             className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-sm shadow-xs"
           >
-            <div>
-              <div className="font-medium">{r.name}</div>
-              <div className="text-muted-foreground">{r.type}</div>
+            <NameAndAddress name={r.name} address={r.address} />
+            <div className="flex flex-wrap gap-1">
+              <TypeBadges type={r.type} ownership={r.ownership} />
             </div>
-            {r.address && (
-              <p className="line-clamp-2 text-muted-foreground">{r.address}</p>
-            )}
             <StockChips stock={r.stock} />
             <Contact phone={r.contact.phone} email={r.contact.email} />
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
