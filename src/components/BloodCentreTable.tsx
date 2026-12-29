@@ -45,11 +45,7 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
   const TypeBadges = ({ r }: { r: Row }) =>
     (r.type || r.hospitalType) && (
       <div className="flex flex-wrap gap-1">
-        {r.type && (
-          <Badge variant={r.type === "Blood Bank" ? "primary" : "secondary"}>
-            {r.type}
-          </Badge>
-        )}
+        {r.type && <Badge variant="secondary">{r.type}</Badge>}
         {r.hospitalType && <Badge variant="outline">{r.hospitalType}</Badge>}
       </div>
     );
@@ -83,26 +79,19 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
                     <TypeBadges r={r} />
                   </div>
                 </TableCell>
-                <TableCell>
-                  {r.district || (
-                    <span className="text-muted-foreground">-</span>
-                  )}
-                </TableCell>
+                <TableCell>{r.district || "-"}</TableCell>
                 <TableCell className="whitespace-normal">
                   {r.address ? (
                     <TooltipComponent content={r.address}>
                       <p
                         tabIndex={0}
-                        className={cn(
-                          triggerFocus,
-                          "line-clamp-2 text-sm text-muted-foreground",
-                        )}
+                        className={cn(triggerFocus, "line-clamp-2")}
                       >
                         {r.address}
                       </p>
                     </TooltipComponent>
                   ) : (
-                    <span className="text-muted-foreground">-</span>
+                    "-"
                   )}
                 </TableCell>
                 <TableCell>
@@ -113,11 +102,11 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
           </TableBody>
         </Table>
       </div>
-      <ul className="flex flex-col gap-2 @3xl:hidden">
+      <ul className="flex flex-col gap-3 @3xl:hidden">
         {rows.map((r) => (
           <li
             key={r.key}
-            className="flex flex-col gap-2 rounded-md border bg-card p-3"
+            className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-sm shadow-xs"
           >
             <div className="flex flex-col gap-1">
               <span className="font-semibold">{r.name}</span>

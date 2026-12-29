@@ -38,7 +38,7 @@ const StockChips: FC<{ stock: ReturnType<typeof parseComponentStock> }> = ({
 }) => {
   const { t } = useTranslation(I18N_NAMESPACE);
   const present = BLOOD_GROUPS.filter((group) => stock[group]);
-  if (!present.length) return <span className="text-muted-foreground">-</span>;
+  if (!present.length) return "-";
   if (isOutOfStock(stock))
     return (
       <span className="text-sm font-medium text-destructive">
@@ -170,16 +170,13 @@ const BloodBankTable: FC<BloodBankTableProps> = ({ banks, componentName }) => {
                     <TooltipComponent content={r.address}>
                       <p
                         tabIndex={0}
-                        className={cn(
-                          triggerFocus,
-                          "line-clamp-2 text-sm text-muted-foreground",
-                        )}
+                        className={cn(triggerFocus, "line-clamp-2")}
                       >
                         {r.address}
                       </p>
                     </TooltipComponent>
                   ) : (
-                    <span className="text-muted-foreground">-</span>
+                    "-"
                   )}
                 </TableCell>
                 <TableCell>
@@ -199,11 +196,11 @@ const BloodBankTable: FC<BloodBankTableProps> = ({ banks, componentName }) => {
           </TableBody>
         </Table>
       </div>
-      <ul className="flex flex-col gap-2 @3xl:hidden">
+      <ul className="flex flex-col gap-3 @3xl:hidden">
         {rows.map((r) => (
           <li
             key={r.bank.hospitalCode}
-            className="flex flex-col gap-2 rounded-md border bg-card p-3"
+            className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-sm shadow-xs"
           >
             <div className="flex flex-col gap-1">
               <span className="font-semibold">{r.name}</span>
