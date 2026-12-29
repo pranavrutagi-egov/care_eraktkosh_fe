@@ -18,4 +18,8 @@ export const STALE_ENTRY_DAYS = 7;
 export const DEFAULT_COMPONENT_CODE = "11";
 
 /** The portal's exact `type` values. */
+export const BLOOD_BANK_TYPE = "Blood Bank";
 export const STORAGE_UNIT_TYPE = "BSU";
+
+/** The portal's exact `hospitalType` values. */
+export const OWNERSHIPS = ["Govt.", "Private", "Charitable/Vol", "Red Cross"];

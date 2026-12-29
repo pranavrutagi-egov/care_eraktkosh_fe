@@ -45,7 +45,9 @@ import {
   componentFilter,
   districtFilter,
   inStockFilter,
+  ownershipFilter,
   stateFilter,
+  typeFilter,
 } from "@/components/ui/multi-filter/filterConfigs";
 import useEraktkoshPermissions from "@/hooks/useEraktkoshPermissions";
 
@@ -67,6 +69,8 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
   const districtCode = urlValue("district_id") ?? "";
   const componentCode = urlValue("component_id") ?? "";
   const bloodGroup = urlValue("blood_group") ?? "";
+  const type = urlValue("type") ?? "";
+  const ownership = urlValue("hospital_type") ?? "";
   const inStockOnly = urlValue("in_stock") === "true";
   const page = Math.max(1, Number(urlValue("page")) || 1);
   // Any change other than the page itself goes back to page 1. An empty value
@@ -184,6 +188,8 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
     ...(urlSearch ? { search: urlSearch } : {}),
     ...(bloodGroup ? { blood_group: bloodGroup } : {}),
     ...(inStockOnly ? { in_stock: true } : {}),
+    ...(type ? { type } : {}),
+    ...(ownership ? { hospital_type: ownership } : {}),
   };
   // State and component are required; district is optional. A stale
   // district_id (not in the chosen state) is dropped from the request.
@@ -252,18 +258,23 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
         district_id: undefined,
         blood_group: undefined,
         in_stock: undefined,
+        type: undefined,
+        hospital_type: undefined,
       }),
   };
 
   const status = (error as { status?: number } | null)?.status;
 
-  const hasNarrowing = !!urlSearch || !!bloodGroup || inStockOnly;
+  const hasNarrowing =
+    !!urlSearch || !!bloodGroup || inStockOnly || !!type || !!ownership;
   const clearNarrowing = () => {
     setSearch("");
     updateQuery({
       search: undefined,
       blood_group: undefined,
       in_stock: undefined,
+      type: undefined,
+      hospital_type: undefined,
     });
   };
 
@@ -421,6 +432,12 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
                 t("eraktkosh_in_stock"),
                 inStockOnly ? "true" : "",
               ),
+              ...typeFilter(
+                t("eraktkosh_type"),
+                t("eraktkosh_blood_storage_unit"),
+                type,
+              ),
+              ...ownershipFilter(t("eraktkosh_ownership"), ownership),
             }}
             disabled={!states.length}
             className="w-full min-w-0 items-start sm:w-auto sm:flex-row sm:flex-wrap sm:items-center"

@@ -25,7 +25,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import MultiFilter from "@/components/ui/multi-filter/MultiFilter";
 import {
   districtFilter,
+  ownershipFilter,
   stateFilter,
+  typeFilter,
 } from "@/components/ui/multi-filter/filterConfigs";
 import useEraktkoshPermissions from "@/hooks/useEraktkoshPermissions";
 import type { EraktkoshState } from "@/types/eraktkosh";
@@ -43,6 +45,8 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
     qs[key] == null ? undefined : String(qs[key]);
   const stateCode = urlValue("state_code") ?? "";
   const districtCode = urlValue("district_code") ?? "";
+  const type = urlValue("type") ?? "";
+  const ownership = urlValue("hospital_type") ?? "";
   const page = Math.max(1, Number(urlValue("page")) || 1);
   // Any change other than the page itself goes back to page 1. An empty value
   // stays in the URL: it marks a required filter the user cleared.
@@ -106,6 +110,8 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
     ...(validDistrict ? { district_code: districtCode } : {}),
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
+    ...(type ? { type } : {}),
+    ...(ownership ? { hospital_type: ownership } : {}),
   };
   const {
     data,
@@ -155,14 +161,20 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
 
   const setFilter = (key: string, value?: string) =>
     updateQuery({
-      // Districts belong to a state, so a new state clears the district.
-      district_code: undefined,
       [key]: value || (key === "state_code" ? "" : undefined),
+      // Districts belong to a state, so a new state clears the district.
+      ...(key === "state_code" ? { district_code: undefined } : {}),
     });
   const filterProps = {
     onFilterChange: (key: string, [value]: string[]) => setFilter(key, value),
     onClearFilter: (key: string) => setFilter(key),
-    onClearAll: () => setFilter("state_code"),
+    onClearAll: () =>
+      updateQuery({
+        state_code: "",
+        district_code: undefined,
+        type: undefined,
+        hospital_type: undefined,
+      }),
   };
 
   const statusOf = (e: unknown) => (e as { status?: number } | null)?.status;
@@ -225,6 +237,18 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
           icon={<DropletIcon className="size-6 text-primary" />}
           title={t("eraktkosh_no_blood_centres")}
           description={t("eraktkosh_try_adjusting_filters")}
+          action={
+            (type || ownership) && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  updateQuery({ type: undefined, hospital_type: undefined })
+                }
+              >
+                {tCore("clear_filters")}
+              </Button>
+            )
+          }
         />
       );
     }
@@ -267,6 +291,12 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
               districts,
               validDistrict ? districtCode : "",
             ),
+            ...typeFilter(
+              t("eraktkosh_type"),
+              t("eraktkosh_blood_storage_unit"),
+              type,
+            ),
+            ...ownershipFilter(t("eraktkosh_ownership"), ownership),
           }}
           disabled={!states.length}
           className="w-full min-w-0 items-start sm:w-auto sm:flex-row sm:flex-wrap sm:items-center"

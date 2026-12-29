@@ -1,13 +1,20 @@
 import type { ReactNode } from "react";
 import {
+  Building2Icon,
   CircleCheckIcon,
   DropletIcon,
   DropletsIcon,
+  LandmarkIcon,
   MapIcon,
   MapPinIcon,
 } from "lucide-react";
 
 import { cleanText } from "@/lib/bloodStock";
+import {
+  BLOOD_BANK_TYPE,
+  OWNERSHIPS,
+  STORAGE_UNIT_TYPE,
+} from "@/lib/constants";
 import type {
   EraktkoshComponent,
   EraktkoshDistrict,
@@ -110,6 +117,31 @@ export const bloodGroupFilter = (
     label,
     <DropletIcon className="size-4" />,
     groups.map((group) => ({ value: group, label: group })),
+    value,
+  );
+
+export const typeFilter = (
+  label: string,
+  storageUnitLabel: string,
+  value: string,
+) =>
+  optionsFilter(
+    "type",
+    label,
+    <Building2Icon className="size-4" />,
+    [
+      { value: BLOOD_BANK_TYPE, label: BLOOD_BANK_TYPE },
+      { value: STORAGE_UNIT_TYPE, label: storageUnitLabel },
+    ],
+    value,
+  );
+
+export const ownershipFilter = (label: string, value: string) =>
+  optionsFilter(
+    "hospital_type",
+    label,
+    <LandmarkIcon className="size-4" />,
+    OWNERSHIPS.map((ownership) => ({ value: ownership, label: ownership })),
     value,
   );
 
