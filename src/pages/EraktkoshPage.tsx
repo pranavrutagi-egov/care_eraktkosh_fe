@@ -74,7 +74,8 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
   const bloodGroup = urlValue("blood_group") ?? "";
   const type = urlValue("type") ?? "";
   const ownership = urlValue("hospital_type") ?? "";
-  const inStockOnly = urlValue("in_stock") === "true";
+  // On unless turned off, which stays in the URL as "false".
+  const inStockOnly = urlValue("in_stock") !== "false";
   const page = Math.max(1, Number(urlValue("page")) || 1);
   // Any change other than the page itself goes back to page 1. An empty value
   // stays in the URL: it marks a required filter the user cleared.
@@ -248,7 +249,7 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
         component_id: "",
         district_id: undefined,
         blood_group: undefined,
-        in_stock: undefined,
+        in_stock: "false",
         type: undefined,
         hospital_type: undefined,
       }),
@@ -263,7 +264,7 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
     updateQuery({
       search: undefined,
       blood_group: undefined,
-      in_stock: undefined,
+      in_stock: "false",
       type: undefined,
       hospital_type: undefined,
     });
@@ -440,7 +441,7 @@ const EraktkoshPage: FC<EraktkoshPageProps> = ({ facilityId }) => {
             id="eraktkosh-in-stock"
             checked={inStockOnly}
             onCheckedChange={(checked) =>
-              setFilter("in_stock", checked ? "true" : undefined)
+              setFilter("in_stock", checked ? undefined : "false")
             }
             disabled={!states.length}
           />
