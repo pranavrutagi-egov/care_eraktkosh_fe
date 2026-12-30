@@ -58,8 +58,6 @@ export interface EraktkoshBloodCentre {
   /** 'Blood Bank' | 'BSU' */
   type?: string | null;
   hospitalType?: string | null;
-  /** Equals the master districtCode. */
-  distId?: number | null;
 }
 
 /** Core's paginated list envelope, as the backend returns for limit/offset. */

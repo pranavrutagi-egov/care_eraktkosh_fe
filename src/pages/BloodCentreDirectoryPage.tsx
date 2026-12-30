@@ -96,10 +96,9 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
     : [];
   const districts =
     states.find((s) => String(s.stateCode) === stateCode)?.districts ?? [];
-  const districtNames = new Map(
-    districts.map((d) => [String(d.districtCode), cleanText(d.districtName)]),
+  const validDistrict = districts.some(
+    (d) => String(d.districtCode) === districtCode,
   );
-  const validDistrict = districtNames.has(districtCode);
   const hasFilters = !!master && !!stateCode;
 
   const facilityLocation = matchFacilityLocation(permissions.facility, states);
@@ -277,7 +276,7 @@ const BloodCentreDirectoryPage: FC<{ facilityId: string }> = ({
         inert={isPlaceholderData}
         className="transition-opacity aria-busy:opacity-50 aria-busy:delay-300"
       >
-        <BloodCentreTable centres={centres} districtNames={districtNames} />
+        <BloodCentreTable centres={centres} />
       </div>
     );
   };
