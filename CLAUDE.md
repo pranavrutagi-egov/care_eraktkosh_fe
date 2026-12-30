@@ -52,4 +52,7 @@ both say `care_eraktkosh` and both are wrong for that purpose.
   compact mode; `filterConfigs.tsx` is ours. No `useMultiFilterState`: it keeps the first options
   and values it sees, but ours load late and depend on the state, so pages derive them from the URL.
 - State and component filters are required but clearable: a cleared one stays in the URL as an empty
-  param (`state_code=`), and defaults fill only when the param is absent.
+  param (`state_code=`), and defaults fill only when the param is absent. "In stock" is on by
+  default: only `in_stock=false` turns it off. District is filled from the facility's areas or name,
+  only when unambiguous (`src/lib/facilityLocation.ts`; check with Node 24:
+  `node scripts/check-facility-location.mjs`).

@@ -17,14 +17,9 @@ import type { EraktkoshBloodCentre } from "@/types/eraktkosh";
 
 type BloodCentreTableProps = {
   centres: EraktkoshBloodCentre[];
-  /** distId -> district name, from the master. */
-  districtNames: Map<string, string>;
 };
 
-const BloodCentreTable: FC<BloodCentreTableProps> = ({
-  centres,
-  districtNames,
-}) => {
+const BloodCentreTable: FC<BloodCentreTableProps> = ({ centres }) => {
   const { t } = useTranslation(I18N_NAMESPACE);
 
   const rows = centres.map((c) => ({
@@ -35,7 +30,6 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
     email: cleanText(c.email),
     type: cleanText(c.type),
     ownership: cleanText(c.hospitalType),
-    district: districtNames.get(String(c.distId)) ?? "",
   }));
 
   return (
@@ -51,10 +45,7 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
               <TableHead className="w-32 px-4">
                 {t("eraktkosh_ownership")}
               </TableHead>
-              <TableHead className="w-44 px-4 @7xl:w-1/6">
-                {t("eraktkosh_district")}
-              </TableHead>
-              <TableHead className="w-64 px-4 @5xl:w-76 @7xl:w-1/4">
+              <TableHead className="w-76 px-4 @7xl:w-1/4">
                 {t("eraktkosh_contact")}
               </TableHead>
             </TableRow>
@@ -70,9 +61,6 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
                 </TableCell>
                 <TableCell className="px-4 py-3">
                   <TypeBadges ownership={r.ownership} />
-                </TableCell>
-                <TableCell className="px-4 py-3 whitespace-normal">
-                  {r.district || "-"}
                 </TableCell>
                 <TableCell className="px-4 py-3">
                   <Contact phone={r.phone} email={r.email} />
@@ -92,11 +80,6 @@ const BloodCentreTable: FC<BloodCentreTableProps> = ({
             <div className="flex flex-wrap gap-1">
               <TypeBadges type={r.type} ownership={r.ownership} />
             </div>
-            {r.district && (
-              <span className="text-xs text-muted-foreground">
-                {t("eraktkosh_district")}: {r.district}
-              </span>
-            )}
             <Contact phone={r.phone} email={r.email} />
           </li>
         ))}
